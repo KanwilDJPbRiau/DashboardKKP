@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard CMS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    .chart-container { width: 80%; margin: auto; }
+    canvas { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Dashboard CMS</h1>
+
+  <div class="chart-container">
+    <canvas id="totalCMSChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <canvas id="realisasiCMSChart"></canvas>
+  </div>
+
+  <script>
+    const sheetId = '1PuLlRtlP-X8DUWPYWAjCP69Pl8WJOpp6BMzXinNlQIk';
+    const sheetName = 'Sheet1'; // Ganti sesuai nama sheet-mu
+    const apiKey = 'YOUR_GOOGLE_API_KEY'; // Ganti dengan API Key Google Sheets
+
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${sheetName}?key=${apiKey}`;
+
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        const rows = data.values;
+        const headers = rows[0];
+        const content = rows.slice(1);
+
+        // Ambil kolom yang dibutuhkan
+        const bulanIndex = headers.indexOf('Bulan');
+        const kppnIndex = headers.indexOf('KPPN');
+        const totalCMSIndex = headers.indexOf('Total CMS');
+        const realisasiCMSIndex = headers.indexOf('% Realisasi CMS');
+
+        const labels = content.map(row => row[bulanIndex]);
+        const totalCMS = content.map(row => parseInt(row[totalCMSIndex]));
+        const realisasiCMS = content.map(row => parseFloat(row[realisasiCMSIndex]));
+
+        // Chart Total CMS
+        new Chart(document.getElementById('totalCMSChart'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Total CMS',
+              data: totalCMS,
+              backgroundColor: 'rgba(54, 162, 235, 0.6)'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { title: { display: true, text: 'Total CMS per Bulan' } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        // Chart Realisasi CMS
+        new Chart(document.getElementById('realisasiCMSChart'), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: '% Realisasi CMS',
+              data: realisasiCMS,
+              borderColor: 'rgba(255, 99, 132, 1)',
+              fill: false,
+              tension: 0.2
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { title: { display: true, text: 'Realisasi CMS per Bulan (%)' } },
+            scales: { y: { beginAtZero: true, max: 100 } }
+          }
+        });
+      })
+      .catch(err => console.error(err));
+  </script>
+</body>
+</html>
